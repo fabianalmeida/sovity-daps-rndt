@@ -1,21 +1,48 @@
 services:
   keycloak:
     build: .
-    command: [start-dev]
+    # Configuração de inicialização com suporte HTTPS + mTLS
+    # - start-dev: Modo desenvolvimento (recarrega automático)
+    # - --import-realm: Importa arquivo realm-export-rndt.json
+    # - --https-port=8443: Porta HTTPS
+    # - --https-key-store-file: Localização do keystore PKCS#12
+    # - --https-key-store-password: Senha do keystore
+    # Descomente --http-port=8080 para habilitar HTTP (teste sem mTLS)
+    command: [ "start-dev", "--import-realm", "--https-port=8443", "--https-key-store-file=/opt/keycloak/conf/keystore.p12", "--https-key-store-password=password" ]
     restart: always
     environment:
+      # Banco de dados
       KC_DB: postgres
       KC_DB_URL_HOST: postgres
       KC_DB_URL_DATABASE: keycloak
       KC_DB_SCHEMA: public
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
-      KC_HOSTNAME: localhost
+      
+      # Configuração de hostname e HTTPS
+      # KC_HOSTNAME nao definido = auto-detect (necessario para admin console nao invalidar refresh token)
+      KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+      
+      # Admin bootstrap
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HTTPS_CLIENT_AUTH: "request" # "request" = opcional (dev), "required" = obrigatório (produção com ICP-Brasil)
+      KC_HTTPS_TRUST_STORE_FILE: /opt/keycloak/conf/truststore.p12
+      KC_HTTPS_TRUST_STORE_PASSWORD: password
+      
+      # mTLS - "request" = opcional, "required" = obrigatório
+      # KC_HTTPS_CLIENT_AUTH: "request"
+    volumes:
+      - ./realm/realm-export-rndt.json:/opt/keycloak/data/import/realm-export-rndt.json:ro
+      - ./realm/realm-export-rndt-mtls.json:/opt/keycloak/data/import/realm-export-rndt-mtls.json:ro
+      - ./realm/realm-export-rndt-icpbr.json:/opt/keycloak/data/import/realm-export-rndt-icpbr.json:ro
+      - ./certs/server/keystore.p12:/opt/keycloak/conf/keystore.p12:ro
+      - ./certs/truststore.p12:/opt/keycloak/conf/truststore.p12:ro
     ports:
-      - 8080:8080
+      # Porta HTTP para testes sem mTLS (ver MANUAL-RNDT.md)
+      - "8080:8080"
+      - "8443:8443"  # HTTPS com mTLS (conforme script corrigido)
   postgres:
     image: docker.io/library/postgres:16
     restart: always

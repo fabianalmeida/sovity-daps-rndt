@@ -19,3 +19,21 @@
 .idea
 target
 .env
+
+# Eclipse
+.classpath
+.factorypath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# Helm chart dependencies
+helm/**/charts/*.tgz
+
+# Downloaded binaries
+kubectl
+kubectl.sha256
+minikube-linux-amd64
+get_helm.sh

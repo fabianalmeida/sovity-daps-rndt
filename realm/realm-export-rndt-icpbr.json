@@ -1,0 +1,52 @@
+{
+  "realm": "RNDT-DAPS-ICPBR",
+  "enabled": true,
+  "sslRequired": "all",
+  "registrationAllowed": false,
+  "defaultDefaultClientScopes": ["idsc:IDS_CONNECTOR_ATTRIBUTES_ALL", "rndt:BR_CONNECTOR_ATTRIBUTES"],
+
+  "attributes": {
+    "x509.ca.enabled": "true",
+    "x509.subjectdn.regexp": "(.*)"
+  },
+
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "frame-src 'self';"
+  },
+
+  "clientScopes": [
+    {
+      "name": "idsc:IDS_CONNECTOR_ATTRIBUTES_ALL",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      }
+    },
+    {
+      "name": "rndt:BR_CONNECTOR_ATTRIBUTES",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      }
+    }
+  ],
+
+  "clients": [],
+
+  "authenticationFlows": [
+    {
+      "alias": "X509 Browser",
+      "description": "Browser based authentication with X509",
+      "providerId": "basic-flow",
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-x509-client-username",
+          "requirement": "REQUIRED",
+          "priority": 1,
+          "autheticatorFlow": false
+        }
+      ]
+    }
+  ]
+}

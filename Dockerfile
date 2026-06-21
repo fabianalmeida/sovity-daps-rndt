@@ -32,3 +32,5 @@ COPY --from=daps-ext-builder /home/app/target/dat-extension.jar /opt/keycloak/pr
 COPY themes/ /opt/keycloak/themes/
 
 CMD ["start"]
+
+COPY target/dat-extension-*.jar /opt/keycloak/providers/

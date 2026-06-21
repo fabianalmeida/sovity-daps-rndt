@@ -1,0 +1,59 @@
+keycloak:
+  image:
+    repository: rndt-registry.gov.br/sovity-daps-rndt
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+
+  # Configuração de mTLS
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/ssl-passthrough: "true"
+    hosts:
+      - host: daps.rndt.gov.br
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: daps-rndt-tls
+        hosts:
+          - daps.rndt.gov.br
+
+  # Configuração do Keycloak para mTLS
+  extraEnv: |
+    - name: KC_PROXY_HEADERS
+      value: "xforwarded"
+    - name: KC_HTTPS_CLIENT_AUTH
+      value: "request"
+    - name: KC_SPI_TRUSTSTORE_FILE_FILE
+      value: "/opt/keycloak/certs/icp-brasil-ca.jks"
+    - name: KC_SPI_TRUSTSTORE_FILE_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: daps-rndt-secrets
+          key: truststore-password
+
+  # Volume com CAs ICP-Brasil
+  extraVolumes: |
+    - name: icp-brasil-ca
+      secret:
+        secretName: icp-brasil-ca-bundle
+
+  extraVolumeMounts: |
+    - name: icp-brasil-ca
+      mountPath: /opt/keycloak/certs
+      readOnly: true
+
+  # Realm pré-configurado
+  realm:
+    import:
+      enabled: true
+      file: /opt/keycloak/data/import/realm-export.json
+
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "postgres-password-placeholder"
+    database: "keycloak"

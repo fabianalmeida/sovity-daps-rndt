@@ -1,0 +1,14 @@
+apiVersion: v2
+name: sovity-daps-rndt
+description: DAPS da RNDT baseado em sovity-daps com suporte ICP-Brasil
+type: application
+version: 1.0.0
+appVersion: "26.0.0"
+dependencies:
+  - name: postgresql
+    version: 15.x.x
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+  - name: keycloak
+    version: 24.x.x
+    repository: https://charts.bitnami.com/bitnami
